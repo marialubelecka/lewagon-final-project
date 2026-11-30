@@ -1,4 +1,4 @@
-metier,soc_2010,soc_2018,intitule_bls,proba_automatisation,observed_exposure,emploi_us,salaire_p10_usd,salaire_median_usd,salaire_p90_usd
-Développeur,15-1132 + 15-1133,15-1252,Software Developers,0.086,0.288,1687890,82460,135980,214670
-Ventes junior,41-2031,41-2031,Retail Salespersons,0.92,0.3222,3897860,27210,35410,47890
-Réceptionniste,43-4171,43-4171,Receptionists and Information Clerks,0.96,0.4338,910180,28760,38010,49950
+metier,soc_2010,soc_2018,intitule_bls,proba_automatisation,observed_exposure,emploi_us,salaire_p10_usd,salaire_median_usd,salaire_p90_usd,cout_humain_p10_usd,cout_humain_median_usd,cout_humain_p90_usd,salaire_retenu_usd,cout_humain_usd,cout_humain_eur
+Développeur,15-1132 + 15-1133,15-1252,Software Developers,0.086,0.288,1687890,82460,135980,214670,117918.0,194451.0,306978.0,135980,194451.0,176774.0
+Ventes junior,41-2031,41-2031,Retail Salespersons,0.92,0.3222,3897860,27210,35410,47890,38910.0,50636.0,68483.0,35410,50636.0,46033.0
+Réceptionniste,43-4171,43-4171,Receptionists and Information Clerks,0.96,0.4338,910180,28760,38010,49950,41127.0,54354.0,71428.0,38010,54354.0,49413.0
