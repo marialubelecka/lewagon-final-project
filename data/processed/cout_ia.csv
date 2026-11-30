@@ -1,0 +1,4 @@
+metier,outil,type,cout_annuel_bas_usd,cout_annuel_haut_usd,source,date_verif,part_supervision,justification
+Développeur,GitHub Copilot Business/Enterprise,assistance (par utilisateur),228,468,docs.github.com,2026-11-30,,"Pas de supervision : l'IA assiste le développeur, elle ne le remplace pas"
+Ventes junior,Tidio Lyro AI,remplacement (par volume),390,3830,tidio.com / eesel.ai,2026-11-30,0.25,"Ventes complexes, réclamations et relation client restent humaines"
+Réceptionniste,Réceptionniste IA (téléphone),remplacement (par volume),588,6000,cloudtalk.io / dupple.com,2026-11-30,0.1,"Appels que l'IA ne sait pas traiter, renvoyés à une personne"
