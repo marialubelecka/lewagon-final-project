@@ -1,4 +1,4 @@
 metier,gain_central_usd,gain_pessimiste_usd,qualite_retenue,qualite_minimale_central,qualite_minimale_pessimiste,marge_qualite,verdict
-Développeur,40607,-37414,1.0,0.006,inf,-inf,⚠️ sous conditions
-Ventes junior,17333,1234,0.6,0.258,0.576,0.024,⚠️ sous conditions
-Réceptionniste,29568,5414,0.71,0.166,0.61,0.1,✅ rentable
+Développeur,40367,-37414,1.0,0.011,inf,-inf,⚠️ sous conditions
+Ventes junior,13893,1234,0.6,0.326,0.576,0.024,⚠️ sous conditions
+Réceptionniste,27156,5414,0.71,0.21,0.61,0.1,✅ rentable
