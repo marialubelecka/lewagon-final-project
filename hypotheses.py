@@ -12,9 +12,20 @@ Les valeurs à None sont à trancher en équipe (au plus tard jeudi 3/12).
 METIERS = ["Développeur", "Ventes junior", "Réceptionniste"]
 
 # --- Coût humain ----------------------------------------------------------
-DEVISE_SALAIRES = None          # Salary.csv n'a pas de devise : "USD" ?
-TAUX_CONVERSION_EUR = None      # si on convertit en euros (source + date)
-TAUX_CHARGES_EMPLOYEUR = None   # ex. 0.45 pour 45 % (source : URSSAF)
+DEVISE_SALAIRES = "USD"         # BLS OEWS mai 2025 : salaires annuels bruts en dollars US
+TAUX_CONVERSION_EUR = 1 / 1.10  # 1 $ = 0,91 € (1 € ≈ 1,10 $, Banque de France, nov. 2026)
+
+# Charges employeur = avantages sociaux / salaire (BLS ECEC, privé, juin 2026)
+# Salaires = 70,0 % du coût employeur -> 30,0 / 70,0 = 0,429
+TAUX_CHARGES_EMPLOYEUR = 0.43
+
+# Salaire retenu par métier (colonnes de base_metiers.csv)
+# Ventes junior : P10 = proxy d'un junior ? À trancher en équipe
+SALAIRE_RETENU = {
+    "Développeur": "salaire_median_usd",
+    "Ventes junior": "salaire_median_usd",
+    "Réceptionniste": "salaire_median_usd",
+}
 
 # --- Coût IA (par an et par métier, en dollars US) ------------------------
 # Prix publics vérifiés le 30/11/2026 (sources dans notebooks/02_cout_ia.ipynb)
