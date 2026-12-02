@@ -25,3 +25,10 @@ models:
 seeds:
   ia_metiers:
     +quote_columns: false
+
+# Hypothèses communes aux modèles (mêmes valeurs que hypotheses.py)
+vars:
+  taux_charges_employeur: 0.43          # BLS ECEC : salaire = 70 % du coût employeur
+  plage_supervision: [0.10, 0.25, 0.50] # part d'un poste humain pour superviser l'IA
+  gain_dev_pessimiste: -0.19            # METR 2025 : les devs expérimentés 19 % plus lents
+  marge_qualite_min: 0.05               # SEUIL_MARGE_QUALITE

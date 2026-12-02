@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: mart_metiers
+    description: >
+      Tous les métiers US avec coût employeur, risque 2013 et exposition 2026.
+      Page « Les 700 métiers » du dashboard et slide « Théorie vs réalité ».
+    columns:
+      - name: soc_2018_code
+        tests: [not_null, unique]
+      - name: cout_humain_usd
+        description: Salaire médian annuel × 1,43 (charges employeur 43 %)
+      - name: est_metier_etudie
+        description: TRUE pour nos 3 métiers (développeur, ventes junior, réceptionniste)
+      - name: ecart_realite_theorie
+        description: Exposition réelle 2026 − risque théorique 2013 (négatif = l'IA a moins pris que prévu)
+
+  - name: mart_cout_ia_scenarios
+    description: >
+      Coût total de l'IA et gain annuel pour chaque scénario : 3 métiers × prix (bas / haut) ×
+      supervision (10 / 25 / 50 %, 0 pour le développeur). 14 lignes. Page « Simulateur ».
+    columns:
+      - name: metier
+        tests: [not_null]
+      - name: niveau_prix
+        tests:
+          - accepted_values:
+              values: ['bas', 'haut']
+      - name: licence_usd
+        description: Prix annuel de l'outil IA
+      - name: cout_supervision_usd
+        description: Part de supervision × coût humain chargé
+      - name: cout_ia_total_usd
+        description: Licence + supervision
+        tests: [not_null]
+      - name: gain_annuel_usd
+        description: Part du poste × facteur qualité × coût humain − coût total IA
+      - name: qualite_minimale
+        description: Qualité en dessous de laquelle l'IA n'est plus rentable (coût IA ÷ part × coût humain)
+
+  - name: mart_rentabilite_metiers
+    description: >
+      Verdict final par métier (✅ / ⚠️ / ❌), scénario central vs pessimiste.
+      Mêmes règles et mêmes chiffres que resultats.csv (notebook 03).
+    columns:
+      - name: metier
+        tests: [not_null, unique]
+      - name: verdict
+        tests:
+          - accepted_values:
+              values: ['✅ rentable', '⚠️ sous conditions', '❌ pas rentable']
+      - name: qualite_minimale_pessimiste
+        description: NULL (« n/a ») quand aucune qualité ne rend l'IA rentable

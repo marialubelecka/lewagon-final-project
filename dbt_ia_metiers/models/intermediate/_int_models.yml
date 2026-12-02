@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: int_metiers
+    description: >
+      Une ligne par métier US (code SOC 2018) : salaires BLS 2025, exposition réelle à l'IA
+      (Anthropic 2026) et risque théorique d'automatisation (Frey & Osborne 2013, converti
+      de SOC 2010 vers SOC 2018 avec la table de correspondance, moyenne si plusieurs codes).
+    columns:
+      - name: soc_2018_code
+        description: Code métier SOC 2018
+        tests: [not_null, unique]
+      - name: exposition_ia
+        description: Part des tâches du métier réellement faites avec Claude (0 à 1). NULL si absent des données Anthropic.
+      - name: risque_2013
+        description: Probabilité d'automatisation selon Frey & Osborne (0 à 1). NULL si pas de correspondance.
+      - name: nb_codes_2010
+        description: Nombre de codes SOC 2010 moyennés pour obtenir le risque
