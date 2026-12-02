@@ -26,13 +26,31 @@ Trois verdicts : ✅ rentable même en scénario pessimiste · ⚠️ rentable s
 Résultat clé : la **qualité minimale** dont l'IA a besoin pour rester rentable
 = coût total de l'IA ÷ (part du poste × coût humain).
 
+## Pipeline
+
+```
+Sources officielles ──▶ data/raw/ (GitHub) ──▶ BigQuery `raw` ──▶ dbt staging ──▶ dbt intermediate ──▶ dbt marts ──▶ Looker Studio
+                                                   ▲
+Hypothèses (prix IA, supervision, qualité) ── dbt seeds
+```
+
+- **BigQuery** : projet `western-trees-511409-j4`, dataset `raw`, région **EU** (4 tables brutes, chargées le 2/12/2026 avec `notebooks/00_chargement_bigquery.ipynb`)
+- **dbt** : projet dans `dbt_ia_metiers/`. Catalogue des tables brutes dans `models/staging/_sources.yml`, hypothèses en seeds (`seeds/hyp_*.csv`)
+- **Visualisation** : Looker Studio
+
 ## Organisation du repo
 
 ```
 data/
   raw/           données d'origine (on ne les modifie jamais)
   processed/     fichiers produits par les notebooks
+dbt_ia_metiers/
+  models/staging/       nettoyage et typage des 4 tables brutes (+ _sources.yml = catalogue)
+  models/intermediate/  jointure des sources par code métier SOC
+  models/marts/         tables finales pour Looker Studio
+  seeds/                hypothèses du modèle (prix IA, supervision, qualité)
 notebooks/
+  00_chargement_bigquery.ipynb  Maria – préparation et chargement des données brutes dans BigQuery
   01_nettoyage.ipynb       Clarisse – table de base des 3 métiers, coût humain, théorie vs réalité
   02_cout_ia.ipynb         Maria – grille de prix IA, supervision
   03_modele_cout.ipynb     Elise – gain annuel, qualité minimale, verdict par métier

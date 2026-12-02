@@ -1,0 +1,43 @@
+version: 2
+
+# Les hypothèses du projet, versionnées comme des données.
+# Même valeurs que hypotheses.py (à garder synchronisés : une valeur change -> les deux fichiers).
+
+seeds:
+  - name: hyp_licences_ia
+    description: >
+      Prix publics annuels des outils d'IA retenus par métier, en dollars US, vérifiés le
+      30/11/2026. Prix bas et haut pour l'analyse de sensibilité. Le prix bas de la
+      réceptionniste est dimensionné pour un temps plein (600 appels/mois).
+    columns:
+      - name: metier
+        description: Nom du métier, identique à METIERS dans hypotheses.py.
+        tests: [not_null, unique]
+      - name: soc_2018_code
+        description: Code métier SOC 2018, clé de jointure avec le BLS et Anthropic.
+        tests: [not_null, unique]
+      - name: type_usage
+        description: "`assistance` (l'IA aide, prix par utilisateur) ou `remplacement` (l'IA fait le travail, prix au volume)."
+        tests:
+          - accepted_values:
+              values: ['assistance', 'remplacement']
+      - name: licence_annuelle_bas_usd
+        description: Coût annuel de la licence, plan le moins cher adapté au métier ($).
+      - name: licence_annuelle_haut_usd
+        description: Coût annuel de la licence, plan haut de gamme ou gros volume ($).
+
+  - name: hyp_parametres_metiers
+    description: >
+      Paramètres du modèle de rentabilité par métier.
+      Gain annuel = part_poste × facteur_qualite × coût humain − (licence + part_supervision × coût humain).
+    columns:
+      - name: metier
+        tests: [not_null, unique]
+      - name: soc_2018_code
+        tests: [not_null, unique]
+      - name: part_poste
+        description: Part du poste prise en charge par l'IA (1 = remplacement ; dev = temps gagné).
+      - name: part_supervision
+        description: Part d'un temps plein gardée pour superviser l'IA, payée au coût du métier.
+      - name: facteur_qualite
+        description: Valeur du travail de l'IA par rapport à un humain (1 = même qualité).
