@@ -1,0 +1,27 @@
+# Projet dbt : l'IA est-elle rentable pour remplacer ou assister ?
+# Données brutes : BigQuery, projet western-trees-511409-j4, dataset `raw` (région EU)
+name: 'ia_metiers'
+version: '1.0.0'
+config-version: 2
+
+# Le profil est défini dans ~/.dbt/profiles.yml de chacune (jamais dans le repo)
+profile: 'ia_metiers'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  ia_metiers:
+    staging:
+      +materialized: view      # nettoyage et typage des 4 tables brutes
+    intermediate:
+      +materialized: view      # jointure des sources par code métier SOC
+    marts:
+      +materialized: table     # tables finales lues par Looker Studio
+
+seeds:
+  ia_metiers:
+    +quote_columns: false

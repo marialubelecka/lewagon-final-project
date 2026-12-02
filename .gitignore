@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# CSV préparés pour BigQuery (régénérés par 00_chargement_bigquery)
+data/bigquery/
+# dbt
+dbt_ia_metiers/target/
+dbt_ia_metiers/dbt_packages/
+dbt_ia_metiers/logs/
