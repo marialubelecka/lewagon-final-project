@@ -1,0 +1,15 @@
+metier,prix,part_supervision,licence_usd,cout_supervision_usd,cout_ia_total_usd,cout_humain_usd
+Développeur,bas,0.0,228,0,228,194451
+Développeur,haut,0.0,468,0,468,194451
+Ventes junior,bas,0.1,390,5064,5454,50636
+Ventes junior,bas,0.25,390,12659,13049,50636
+Ventes junior,bas,0.5,390,25318,25708,50636
+Ventes junior,haut,0.1,3830,5064,8894,50636
+Ventes junior,haut,0.25,3830,12659,16489,50636
+Ventes junior,haut,0.5,3830,25318,29148,50636
+Réceptionniste,bas,0.1,3588,5435,9023,54354
+Réceptionniste,bas,0.25,3588,13588,17176,54354
+Réceptionniste,bas,0.5,3588,27177,30765,54354
+Réceptionniste,haut,0.1,6000,5435,11435,54354
+Réceptionniste,haut,0.25,6000,13588,19588,54354
+Réceptionniste,haut,0.5,6000,27177,33177,54354
