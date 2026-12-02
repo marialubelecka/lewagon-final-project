@@ -1,0 +1,102 @@
+version: 2
+
+# Catalogue de la couche brute : les 4 tables chargées dans BigQuery le 2/12/2026
+# (voir notebooks/00_chargement_bigquery.ipynb). Tout est en dollars US, codes métiers SOC.
+
+sources:
+  - name: raw
+    description: >
+      Données brutes du projet, chargées telles quelles depuis les fichiers officiels
+      (CSV UTF-8, noms de colonnes en minuscules sans espaces). Aucune transformation
+      métier : le typage et les filtres se font dans les modèles staging.
+    database: western-trees-511409-j4
+    schema: raw
+    tables:
+
+      - name: bls_oews_2025
+        description: >
+          Salaires et emploi par métier aux États-Unis, mai 2025 (BLS Occupational
+          Employment and Wage Statistics, fichier national). Une ligne par code métier
+          et par niveau de nomenclature (major, minor, broad, detailed) : un même
+          occ_code peut donc apparaître deux fois. Source :
+          https://www.bls.gov/oes/special-requests/oesm25nat.zip
+        columns:
+          - name: occ_code
+            description: Code métier SOC 2018 (ex. 43-4171 = réceptionnistes).
+            tests:
+              - not_null
+          - name: occ_title
+            description: Intitulé du métier (anglais).
+          - name: o_group
+            description: >
+              Niveau de nomenclature : total, major, minor, broad ou detailed.
+              On ne garde que `detailed` en staging pour avoir un code unique.
+          - name: tot_emp
+            description: Nombre d'emplois aux États-Unis (texte, à convertir en entier).
+          - name: a_pct10
+            description: Salaire annuel brut au 10e percentile, en $ (proxy d'un junior).
+          - name: a_median
+            description: >
+              Salaire annuel brut médian, en $. Peut contenir `*` ou `#` quand le BLS
+              ne publie pas la valeur (7 lignes) : à mettre à NULL en staging.
+          - name: a_pct90
+            description: Salaire annuel brut au 90e percentile, en $.
+
+      - name: automation_frey_osborne
+        description: >
+          Probabilité d'automatisation par métier estimée par Frey & Osborne (Oxford, 2013),
+          avec le nombre d'emplois par État américain. 702 métiers, codes SOC 2010.
+          Limite : étude d'avant l'IA générative, probabilités extrapolées à partir de
+          70 métiers étiquetés à la main. Source : Kaggle « Occupation, Salary and
+          Likelihood of Automation ».
+        columns:
+          - name: soc
+            description: Code métier SOC 2010 (à convertir en SOC 2018 via le crosswalk).
+            tests:
+              - not_null
+              - unique
+          - name: occupation
+            description: Intitulé du métier (anglais).
+          - name: probability
+            description: Probabilité d'automatisation entre 0 et 1 (risque théorique 2013).
+            tests:
+              - not_null
+
+      - name: anthropic_job_exposure
+        description: >
+          Exposition réelle des métiers à l'IA, mesurée sur l'usage de Claude
+          (Anthropic Economic Index, dossier labor_market_impacts, 2026). Codes SOC 2018.
+          Limite : mesure l'usage d'un seul assistant ; exposition ≠ remplacement.
+          Source : https://huggingface.co/datasets/Anthropic/EconomicIndex
+        columns:
+          - name: occ_code
+            description: Code métier SOC 2018.
+            tests:
+              - not_null
+              - unique
+          - name: title
+            description: Intitulé du métier (anglais).
+          - name: observed_exposure
+            description: Part des tâches du métier observées dans l'usage réel de l'IA (0 à 1).
+            tests:
+              - not_null
+
+      - name: soc_crosswalk_2010_2018
+        description: >
+          Table officielle de correspondance entre les codes SOC 2010 et 2018 (BLS, nov. 2017).
+          Plusieurs codes 2010 peuvent donner un même code 2018, et inversement
+          (ex. 15-1132 et 15-1133 → 15-1252, développeurs). Source :
+          https://www.bls.gov/soc/2018/soc_2010_to_2018_crosswalk.xlsx
+        columns:
+          - name: soc_2010_code
+            description: Code SOC 2010 (version utilisée par Frey & Osborne).
+            tests:
+              - not_null
+          - name: soc_2010_title
+            description: Intitulé SOC 2010.
+          - name: soc_2018_code
+            description: Code SOC 2018 (version utilisée par le BLS 2025 et Anthropic).
+            tests:
+              - not_null
+          - name: soc_2018_title
+            description: Intitulé SOC 2018.
