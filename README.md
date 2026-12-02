@@ -80,7 +80,7 @@ Binômes : Elise ↔ Maria, Clarisse ↔ Océane.
 |---|---|---|
 | `bls_oews_national_2025.xlsx` | BLS, Occupational Employment and Wage Statistics, mai 2025 (codes SOC 2018) | emploi US, salaires annuels P10 / médian / P90 |
 | `automation_data_by_state.csv` | Frey & Osborne (2013), *The Future of Employment* (codes SOC 2010) | probabilité théorique d'automatisation |
-| `job_exposure.csv` | exposition observée des métiers à l'IA (codes SOC 2018) | part des tâches où l'IA est réellement utilisée |
+| `job_exposure.csv` | Anthropic Economic Index : exposition observée à l'IA (codes SOC 2018) | part des tâches où l'IA est réellement utilisée |
 | `soc_2010_to_2018.xlsx` | BLS, table de passage SOC 2010 → 2018 | correspondance des codes métiers |
 
 Charges employeur : BLS, Employer Costs for Employee Compensation, juin 2026 (salaires = 70 % du coût employeur → charges ≈ 43 %).
