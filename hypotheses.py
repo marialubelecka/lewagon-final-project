@@ -73,3 +73,7 @@ FACTEUR_QUALITE = {
 PLAGE_SUPERVISION = [0.10, 0.25, 0.50]
 PLAGE_QUALITE = [0.5, 0.6, 0.71, 0.8, 1.0]
 PLAGE_GAIN_DEV = [-0.19, 0.21, 0.56]   # METR 2025, Google 2024, Peng 2023
+
+# Marge de qualité minimale pour un verdict ✅ (sinon ⚠️ sous conditions)
+# Proposition Elise/Maria, à valider jeudi 3/12
+SEUIL_MARGE_QUALITE = 0.05
