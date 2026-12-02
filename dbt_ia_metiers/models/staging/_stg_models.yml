@@ -1,0 +1,60 @@
+version: 2
+
+# Couche staging : une vue par table brute, colonnes renommées et typées.
+# Responsable : Clarisse
+
+models:
+  - name: stg_bls_salaires
+    description: "Emploi et salaires annuels bruts aux États-Unis par métier (BLS OEWS mai 2025), niveau detailed uniquement : un code métier = une ligne."
+    columns:
+      - name: soc_2018_code
+        description: "Code métier SOC 2018 (ex. 15-1252 = développeurs)."
+        tests: [not_null, unique]
+      - name: intitule_bls
+        description: "Intitulé du métier selon le BLS (anglais)."
+      - name: emploi_us
+        description: "Nombre d'emplois aux États-Unis. NULL si non publié."
+      - name: salaire_p10_usd
+        description: "Salaire annuel brut au 10e percentile, en $ (proxy d'un junior)."
+      - name: salaire_median_usd
+        description: "Salaire annuel brut médian, en $. NULL si non publié ou plafonné (* ou #)."
+      - name: salaire_p90_usd
+        description: "Salaire annuel brut au 90e percentile, en $."
+
+  - name: stg_automation_risque
+    description: "Probabilité théorique d'automatisation par métier (Frey & Osborne, 2013), codes SOC 2010. Colonnes par État retirées."
+    columns:
+      - name: soc_2010_code
+        description: "Code métier SOC 2010 (ex. 15-1132)."
+        tests: [not_null, unique]
+      - name: metier_2010
+        description: "Intitulé du métier dans l'étude (anglais)."
+      - name: proba_automatisation
+        description: "Probabilité d'automatisation entre 0 et 1 (risque théorique 2013)."
+        tests: [not_null]
+
+  - name: stg_anthropic_exposition
+    description: "Exposition observée des métiers à l'IA (Anthropic Economic Index, 2026), codes SOC 2018."
+    columns:
+      - name: soc_2018_code
+        description: "Code métier SOC 2018."
+        tests: [not_null, unique]
+      - name: metier_us
+        description: "Intitulé du métier (anglais)."
+      - name: exposition_ia
+        description: "Part des tâches du métier observées dans l'usage réel de l'IA, entre 0 et 1."
+        tests: [not_null]
+
+  - name: stg_soc_crosswalk
+    description: "Table de passage des codes SOC 2010 vers SOC 2018 (BLS). Relation plusieurs-à-plusieurs : pas de test unique."
+    columns:
+      - name: soc_2010_code
+        description: "Code métier SOC 2010."
+        tests: [not_null]
+      - name: titre_2010
+        description: "Intitulé SOC 2010."
+      - name: soc_2018_code
+        description: "Code métier SOC 2018."
+        tests: [not_null]
+      - name: titre_2018
+        description: "Intitulé SOC 2018."
