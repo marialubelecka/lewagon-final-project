@@ -1,0 +1,6 @@
+metier,variable,seuil
+Développeur,gain_temps_min,0.002
+Ventes junior,supervision_max,0.524
+Ventes junior,qualite_min,0.326
+Réceptionniste,supervision_max,0.6
+Réceptionniste,qualite_min,0.21
