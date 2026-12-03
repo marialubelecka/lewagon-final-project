@@ -1,0 +1,12 @@
+scenario,metier,gain,rentable
+pessimiste,Développeur,-37414,False
+pessimiste,Ventes junior,1234,True
+pessimiste,Réceptionniste,5414,True
+central,Développeur,40367,True
+central,Ventes junior,13893,True
+central,Réceptionniste,27156,True
+optimiste,Développeur,108665,True
+optimiste,Ventes junior,24928,True
+optimiste,Réceptionniste,29568,True
+pire cas,Ventes junior,-3830,False
+pire cas,Réceptionniste,-6000,False

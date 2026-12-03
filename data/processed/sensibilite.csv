@@ -1,0 +1,29 @@
+metier,variable,valeur,gain,rentable
+Développeur,central,-,40367.0,True
+Développeur,prix,bas,40607.0,True
+Développeur,prix,haut,40367.0,True
+Développeur,gain_temps_dev,-0.19,-37414.0,False
+Développeur,gain_temps_dev,0.21,40367.0,True
+Développeur,gain_temps_dev,0.56,108425.0,True
+Ventes junior,central,-,13893.0,True
+Ventes junior,prix,bas,17333.0,True
+Ventes junior,prix,haut,13893.0,True
+Ventes junior,supervision,0.1,21488.0,True
+Ventes junior,supervision,0.25,13893.0,True
+Ventes junior,supervision,0.5,1234.0,True
+Ventes junior,qualite,0.5,8829.0,True
+Ventes junior,qualite,0.6,13893.0,True
+Ventes junior,qualite,0.71,19463.0,True
+Ventes junior,qualite,0.8,24020.0,True
+Ventes junior,qualite,1.0,34147.0,True
+Réceptionniste,central,-,27156.0,True
+Réceptionniste,prix,bas,29568.0,True
+Réceptionniste,prix,haut,27156.0,True
+Réceptionniste,supervision,0.1,27156.0,True
+Réceptionniste,supervision,0.25,19003.0,True
+Réceptionniste,supervision,0.5,5414.0,True
+Réceptionniste,qualite,0.5,15742.0,True
+Réceptionniste,qualite,0.6,21177.0,True
+Réceptionniste,qualite,0.71,27156.0,True
+Réceptionniste,qualite,0.8,32048.0,True
+Réceptionniste,qualite,1.0,42919.0,True
