@@ -1,4 +1,4 @@
-"""Présentation du Demo Day : « Votre prochain collègue sera-t-il une IA ? »
+"""Présentation du Demo Day : « Métier vs IA »
 
 - Vue présentatrice (URL de l'app) : les étapes de la présentation, à projeter.
 - Vue jury (URL de l'app + ?vote=1, via le QR code) : le vote sur téléphone.
@@ -15,7 +15,7 @@ import segno
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="Votre prochain collègue sera-t-il une IA ?", page_icon="🤖",
+st.set_page_config(page_title="Métier vs IA", page_icon="🤖",
                    layout="wide", initial_sidebar_state="collapsed")
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +55,24 @@ html, body, [class*="st-"], .stMarkdown {{ font-family: 'Libre Franklin', Arial,
 .live {{ color: {TEAL}; font-weight: 800; font-size: 14px; }}
 .live:before {{ content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: {CLARET}; margin-right: 8px; animation: p 1.6s infinite; }}
 @keyframes p {{ 50% {{ opacity: .25; }} }}
+.neutral {{ background: #EFE4DF; color: {INK}; }}
+.quiz {{ background: #fff; border: 2px solid {CLARET}; border-radius: 22px; padding: 26px 30px; }}
+.quiz .q {{ font-size: clamp(26px, 2.6vw, 38px); font-weight: 800; line-height: 1.15; color: {INK}; margin: 6px 0 18px; }}
+.quiz .opts {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
+.quiz .opt {{ background: {BG}; border: 1px solid #EBDCD5; border-radius: 12px; padding: 10px 14px; font-size: 18px; font-weight: 600; color: {INK}; }}
+.reco {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 8px; }}
+.rc {{ background: #fff; border: 1px solid #EBDCD5; border-radius: 20px; padding: 24px 26px; display: flex; flex-direction: column; border-top: 6px solid var(--c); }}
+.rc .top {{ display: flex; justify-content: space-between; align-items: center; min-height: 30px; }}
+.rc .job {{ font-size: 15px; font-weight: 800; color: {SOFT}; text-transform: uppercase; letter-spacing: .06em; }}
+.rc .verb {{ font-size: clamp(24px, 2.2vw, 32px); font-weight: 800; line-height: 1.1; color: {INK}; margin: 18px 0 10px; min-height: 2.2em; }}
+.rc .txt {{ font-size: 17px; color: {SOFT}; line-height: 1.45; flex: 1; margin: 0; }}
+.rc .kpi {{ border-top: 1px solid #EFE4DF; margin-top: 18px; padding-top: 14px; }}
+.rc .kpi b {{ display: block; font-size: 34px; font-weight: 800; color: var(--c); letter-spacing: -.02em; line-height: 1.1; }}
+.rc .kpi span {{ font-size: 14px; color: {SOFT}; }}
+.steps {{ display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 20px; align-items: center; margin-top: 22px; background: #FFE3DC; border-radius: 16px; padding: 16px 24px; }}
+.steps .lab {{ font-weight: 800; font-size: 16px; color: {INK}; }}
+.steps .st {{ font-size: 17px; color: {INK}; }}
+.steps .st i {{ font-style: normal; font-weight: 800; color: {CLARET}; margin-right: 8px; }}
 .stButton button {{ border-radius: 24px; border: 1.5px solid {INK}; font-weight: 600; min-height: 44px; }}
 .stButton button:hover {{ background: {INK}; color: {BG}; border-color: {INK}; }}
 </style>""", unsafe_allow_html=True)
@@ -133,11 +151,12 @@ def s_ouverture():
     c1, c2 = st.columns([1.35, 1], gap="large")
     with c1:
         html('<div class="act">Clarisse · Elise · Maria · Océane — Master IÉSEG × Le Wagon</div>')
-        html('<div class="h1">Votre prochain collègue sera-t-il une IA ?</div>')
-        html('<p class="lede">Avant de commencer, à vous de parier.</p>')
-        html('<div class="note" style="font-size:22px"><b>3 métiers : lequel l’IA peut-elle vraiment remplacer de façon rentable ?</b><br>'
-             'Développeur · Vendeur junior · Réceptionniste · Aucun des trois</div>')
-        html('<p class="src">Réponse à la fin de la présentation.</p>')
+        html('<div class="h1">Métier vs IA</div>')
+        html('<div class="quiz"><span class="pill warn">Quiz · à vous de parier</span>'
+             '<div class="q">3 métiers : lequel l’IA peut-elle vraiment remplacer de façon rentable ?</div>'
+             '<div class="opts"><div class="opt">Développeur</div><div class="opt">Vendeur junior</div>'
+             '<div class="opt">Réceptionniste</div><div class="opt">Aucun des trois</div></div></div>')
+        html('<p class="src">Scannez le QR code pour voter · réponse à la fin de la présentation.</p>')
     with c2:
         url = st.session_state.get("app_url") or APP_URL
         if not url:
@@ -193,8 +212,7 @@ def s_donnees():
 
 def s_contexte():
     html('<div class="act">1 · Le contexte</div>')
-    html('<div class="h2">2013 : 96 % de risque prédit. 2026 : 43 % des tâches.</div>')
-    looker("contexte", 620)
+    looker("contexte", 780)
 
 
 def s_nuage():
@@ -254,27 +272,39 @@ def s_cout():
 
 def s_simulateur():
     html('<div class="act">3 · Le simulateur</div>')
-    html('<div class="h2">À vous de jouer : l’IA est-elle rentable ?</div>')
-    looker("simulateur", 660)
+    looker("simulateur", 780)
 
 
 def s_verdicts():
     html('<div class="act">4 · Les résultats</div>')
-    html('<div class="h2">3 métiers, 3 verdicts</div>')
-    looker("metiers", 640)
+    looker("metiers", 780)
 
 
 def s_reco():
     html('<div class="act">5 · Que faire ?</div>')
-    html('<div class="h2">Remplacer, assister ou mesurer : notre conseil à un manager</div>')
-    cols = st.columns(3, gap="medium")
-    for col, (m, verbe, cls, lab, txt) in zip(cols, [
-        ("Réceptionniste", "Automatisez l’accueil", "ok", "Rentable", "Confiez les appels répétitifs à l’IA, gardez une personne pour les cas difficiles (environ 10 % de son temps) et suivez la satisfaction client."),
-        ("Vendeur junior", "Recrutez-le, équipé d’IA", "warn", "Fragile", "Le remplacer rapporte trop peu pour le risque : il suffit de 2 points de qualité en moins pour perdre de l’argent. Assistés par l’IA, les débutants sont 34 % plus productifs (Brynjolfsson et al.)."),
-        ("Développeur", "Équipez, puis mesurez", "warn", "Selon le gain de temps", "La licence ne coûte rien face au salaire. Lancez un test de 3 mois et mesurez le temps vraiment gagné : de −19 % (METR) à +21 % (Google).")]):
-        with col:
-            html(f'<div class="card"><span class="pill {cls}">{lab}</span><p style="margin-top:10px;font-weight:600">{m}</p><h3>{verbe}</h3><p>{txt}</p></div>')
-    html('<div class="note" style="margin-top:20px"><b>Notre méthode, pour toute entreprise :</b> calculer métier par métier, compter la supervision, mesurer la qualité avant de décider.</div>')
+    html('<div class="h2">Remplacer, assister ou mesurer : notre conseil</div>')
+    cartes = [
+        ("Réceptionniste", "ok", "Rentable", TEAL, "Automatisez l’accueil",
+         "L’IA prend les appels répétitifs, un humain garde les cas difficiles.",
+         "+5 414 $", "par an, même dans le pire scénario"),
+        ("Vendeur junior", "warn", "Fragile", CLARET, "Recrutez-le, équipé d’IA",
+         "Le remplacer est trop risqué : 2 points de qualité en moins et on perd de l’argent.",
+         "+34 %", "de productivité pour les débutants assistés"),
+        ("Développeur", "neutral", "Selon le gain de temps", INK, "Équipez, puis mesurez",
+         "La licence ne coûte presque rien. Testez 3 mois et mesurez le temps gagné.",
+         "−19 % à +21 %", "de temps gagné selon les études"),
+    ]
+    blocs = "".join(
+        f'<div class="rc" style="--c:{c}"><div class="top"><span class="job">{m}</span><span class="pill {cls}">{lab}</span></div>'
+        f'<div class="verb">{verbe}</div><p class="txt">{txt}</p>'
+        f'<div class="kpi"><b>{chiffre}</b><span>{legende}</span></div></div>'
+        for m, cls, lab, c, verbe, txt, chiffre, legende in cartes)
+    html(f'<div class="reco">{blocs}</div>')
+    html('<div class="steps"><span class="lab">Notre méthode</span>'
+         '<span class="st"><i>1</i>Calculer métier par métier</span>'
+         '<span class="st"><i>2</i>Compter la supervision</span>'
+         '<span class="st"><i>3</i>Mesurer la qualité</span></div>')
+    html('<p class="src">Brynjolfsson et al. 2023 · METR 2025 · Google 2024</p>')
 
 
 def s_revelation():
