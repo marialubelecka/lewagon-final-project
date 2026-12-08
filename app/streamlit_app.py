@@ -1,0 +1,356 @@
+"""Présentation du Demo Day : « Votre prochain collègue sera-t-il une IA ? »
+
+- Vue présentatrice (URL de l'app) : les étapes de la présentation, à projeter.
+- Vue jury (URL de l'app + ?vote=1, via le QR code) : le vote sur téléphone.
+Les votes sont gardés en mémoire tant que l'application tourne.
+"""
+import io
+import threading
+from collections import Counter
+from pathlib import Path
+
+import pandas as pd
+import plotly.graph_objects as go
+import segno
+import streamlit as st
+import streamlit.components.v1 as components
+
+st.set_page_config(page_title="Votre prochain collègue sera-t-il une IA ?", page_icon="🤖",
+                   layout="wide", initial_sidebar_state="collapsed")
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "processed"
+ASSETS = Path(__file__).resolve().parent / "assets"
+LOOKER = "https://datastudio.google.com/embed/reporting/15d119c3-3b04-4cd0-892a-6e436af2c028/page/"
+PAGES = {"contexte": "p_20qjczev9d", "simulateur": "p_gpvb17hw9d", "metiers": "p_inxqsnhv9d", "solutions": "p_jnfwhwjw9d"}
+try:
+    APP_URL = st.secrets.get("APP_URL", "")
+except Exception:
+    APP_URL = ""
+
+INK, SOFT, TEAL, CLARET, PALE, BG = "#1A1817", "#5B4F4B", "#0D7680", "#990F3D", "#F4D5CC", "#FFFAF7"
+CHOIX = ["Développeur", "Vendeur junior", "Réceptionniste", "Aucun des trois"]
+BONNE = "Réceptionniste"
+
+# ---------- style ----------
+st.markdown(f"""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap');
+html, body, [class*="st-"], .stMarkdown {{ font-family: 'Libre Franklin', Arial, sans-serif; }}
+.stApp {{ background: {BG}; }}
+#MainMenu, header, footer {{ visibility: hidden; }}
+.block-container {{ padding-top: 1.6rem; padding-bottom: 1rem; max-width: 1400px; }}
+.act {{ color: {CLARET}; font-weight: 800; font-size: 15px; letter-spacing: .02em; margin-bottom: 4px; }}
+.h1 {{ font-size: clamp(34px, 4.6vw, 64px); font-weight: 800; line-height: 1.04; letter-spacing: -.02em; color: {INK}; margin: 0 0 12px; }}
+.h2 {{ font-size: clamp(26px, 3vw, 42px); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: {INK}; margin: 0 0 10px; }}
+.lede {{ font-size: 20px; color: {SOFT}; margin: 0 0 18px; }}
+.big {{ font-size: clamp(48px, 7vw, 104px); font-weight: 800; line-height: 1; letter-spacing: -.03em; }}
+.card {{ background: #fff; border: 1px solid #EBDCD5; border-radius: 18px; padding: 22px 24px; height: 100%; }}
+.card h3 {{ font-size: 22px; font-weight: 800; margin: 6px 0 8px; color: {INK}; }}
+.card p {{ font-size: 16px; color: {SOFT}; margin: 0; line-height: 1.45; }}
+.pill {{ display: inline-block; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 20px; }}
+.ok {{ background: #D3ECEE; color: {TEAL}; }} .warn {{ background: #F6D3DC; color: {CLARET}; }}
+.note {{ background: #FFE3DC; border-radius: 14px; padding: 14px 20px; font-size: 18px; color: {INK}; }}
+.src {{ font-size: 13px; color: {SOFT}; margin-top: 8px; }}
+.live {{ color: {TEAL}; font-weight: 800; font-size: 14px; }}
+.live:before {{ content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: {CLARET}; margin-right: 8px; animation: p 1.6s infinite; }}
+@keyframes p {{ 50% {{ opacity: .25; }} }}
+.stButton button {{ border-radius: 24px; border: 1.5px solid {INK}; font-weight: 600; min-height: 44px; }}
+.stButton button:hover {{ background: {INK}; color: {BG}; border-color: {INK}; }}
+</style>""", unsafe_allow_html=True)
+
+
+def html(s):
+    st.markdown(s, unsafe_allow_html=True)
+
+
+# ---------- données ----------
+@st.cache_data
+def load():
+    res = pd.read_csv(DATA / "resultats.csv")
+    sc = pd.read_csv(DATA / "cout_ia_scenarios.csv")
+    base = pd.read_csv(DATA / "base_metiers.csv")
+    m = pd.read_csv(DATA / "metiers_700.csv")
+    return res, sc, base, m
+
+
+RES, SC, BASE, M = load()
+
+
+# ---------- votes partagés entre tous les téléphones ----------
+@st.cache_resource
+def urne():
+    return {"votes": Counter(), "lock": threading.Lock()}
+
+
+U = urne()
+
+
+def total_votes():
+    return sum(U["votes"].values())
+
+
+# ---------- vue jury : vote sur téléphone ----------
+if st.query_params.get("vote") == "1":
+    html('<div class="act">Demo Day · Le Wagon Data Analytics #2385</div>')
+    html('<div class="h2">3 métiers, 3 verdicts : lequel l’IA peut-elle vraiment remplacer de façon rentable ?</div>')
+    html('<p class="lede">Rentable dans tous les scénarios, même le pire.</p>')
+    if st.session_state.get("a_vote") or st.query_params.get("v") == "1":
+        html('<div class="note"><b>Merci, votre vote est enregistré.</b><br>Réponse à la fin de la présentation.</div>')
+    else:
+        choix = st.radio("Votre réponse", CHOIX, index=None, label_visibility="collapsed")
+        if st.button("Voter", type="primary", use_container_width=True, disabled=choix is None):
+            with U["lock"]:
+                U["votes"][choix] += 1
+            st.session_state.a_vote = True
+            st.query_params["v"] = "1"
+            st.rerun()
+    st.stop()
+
+
+# ---------- vue présentatrice ----------
+def looker(page, height=640):
+    html('<span class="live">En direct depuis notre dashboard Looker Studio</span>')
+    components.iframe(LOOKER + PAGES[page], height=height, scrolling=False)
+
+
+def qr_png(url):
+    buf = io.BytesIO()
+    segno.make(url, error="m").save(buf, kind="png", scale=12, border=2, dark=INK, light="#FFFFFF")
+    return buf.getvalue()
+
+
+def plot_style(fig, h=430):
+    fig.update_layout(height=h, margin=dict(l=10, r=30, t=30, b=10), paper_bgcolor="rgba(0,0,0,0)",
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Libre Franklin, Arial", size=15, color=SOFT),
+                      legend=dict(orientation="h", y=1.12, x=0), barmode="stack")
+    fig.update_xaxes(showgrid=False, zeroline=False)
+    fig.update_yaxes(showgrid=False)
+    return fig
+
+
+def s_ouverture():
+    c1, c2 = st.columns([1.35, 1], gap="large")
+    with c1:
+        html('<div class="act">Clarisse · Elise · Maria · Océane — Master IÉSEG × Le Wagon</div>')
+        html('<div class="h1">Votre prochain collègue sera-t-il une IA ?</div>')
+        html('<p class="lede">Avant de commencer, à vous de parier.</p>')
+        html('<div class="note" style="font-size:22px"><b>3 métiers : lequel l’IA peut-elle vraiment remplacer de façon rentable ?</b><br>'
+             'Développeur · Vendeur junior · Réceptionniste · Aucun des trois</div>')
+        html('<p class="src">Réponse à la fin de la présentation.</p>')
+    with c2:
+        url = st.session_state.get("app_url") or APP_URL
+        if not url:
+            try:
+                host = st.context.headers.get("Host", "")
+                if host:
+                    url = ("http://" if host.startswith(("localhost", "127.")) else "https://") + host
+            except Exception:
+                url = ""
+        if url:
+            st.image(qr_png(url.rstrip("/") + "/?vote=1"), width=320)
+            html(f'<p class="src">Scannez pour voter · {url.rstrip("/")}/?vote=1</p>')
+        else:
+            st.info("Ajoutez l’adresse de l’application (menu ‹ en haut à gauche) pour afficher le QR code.")
+
+        @st.fragment(run_every=3)
+        def compteur():
+            n = total_votes()
+            html(f'<div class="big" style="color:{TEAL};font-size:56px">{n}</div><p class="lede">vote{"s" if n > 1 else ""} reçu{"s" if n > 1 else ""}</p>')
+        compteur()
+
+
+def s_probleme():
+    html('<div class="act">Le problème</div>')
+    html('<div class="h1">Sur le papier, l’IA est neuf fois moins chère</div>')
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        html(f'<div class="card"><div class="big" style="color:{CLARET}">54 354 $</div><p style="font-size:20px">par an pour une réceptionniste, charges comprises</p></div>')
+    with c2:
+        html(f'<div class="card"><div class="big" style="color:{TEAL}">6 000 $</div><p style="font-size:20px">par an pour une réceptionniste IA haut de gamme</p></div>')
+    html('<p style="font-size:26px;margin-top:22px"><b>Mais qui vérifie son travail ? Est-il aussi bon ? Remplace-t-elle vraiment le poste ?</b></p>')
+    html('<p class="src">Salaires BLS OEWS mai 2025 + 43 % de charges (BLS ECEC) · prix publics vérifiés le 30/11/2026</p>')
+
+
+def s_question():
+    html('<div class="act">Notre question</div>')
+    html('<div class="h2">Pour une entreprise, l’IA est-elle rentable pour remplacer ou assister un salarié, une fois comptés son coût réel et la qualité de son travail ?</div>')
+    c1, c2, c3 = st.columns(3, gap="medium")
+    for col, (m, tag, cls, txt) in zip([c1, c2, c3], [
+        ("Réceptionniste", "Remplacer", "warn", "Très répétitif : on la disait la première menacée."),
+        ("Vendeur junior", "Remplacer", "warn", "Au contact des clients, payé au volume de conversations."),
+        ("Développeur", "Assister", "ok", "Qualifié et bien payé : l’IA lui fait gagner du temps.")]):
+        with col:
+            html(f'<div class="card"><span class="pill {cls}">{tag}</span><h3>{m}</h3><p>{txt}</p></div>')
+    html('<div class="note" style="margin-top:20px"><b>Gain annuel</b> = ce que l’IA fait gagner (part du poste × qualité × coût humain) − ce qu’elle coûte vraiment (licence + supervision humaine)</div>')
+
+
+def s_donnees():
+    html('<div class="act">Les données et la méthode</div>')
+    html('<div class="h2">Trois sources officielles, un pipeline versionné de bout en bout</div>')
+    st.image(str(ASSETS / "pipeline.png"), use_container_width=True)
+
+
+def s_contexte():
+    html('<div class="act">1 · Le contexte</div>')
+    html('<div class="h2">2013 : 96 % de risque prédit. 2026 : 43 % des tâches.</div>')
+    looker("contexte", 620)
+
+
+def s_nuage():
+    html('<div class="act">1 · Le contexte</div>')
+    html('<div class="h2">Les prédictions de 2013 se sont trompées de cible</div>')
+    html('<p class="lede">Chaque point est un métier américain (665). Si 2013 avait vu juste, ils formeraient une diagonale. Corrélation : −0,14.</p>')
+    m = M.copy()
+    fig = go.Figure()
+    autres = m[m.notre_metier.isna()]
+    fig.add_trace(go.Scatter(x=autres.risque_2013, y=autres.exposition_2026, mode="markers", name="665 métiers",
+                             marker=dict(size=7, color="#C9BDB7", opacity=.7), text=autres.metier_us,
+                             hovertemplate="%{text}<br>2013 : %{x:.0%} · 2026 : %{y:.0%}<extra></extra>"))
+    nos = m[m.notre_metier.notna()]
+    fig.add_trace(go.Scatter(x=nos.risque_2013, y=nos.exposition_2026, mode="markers+text", name="Nos 3 métiers",
+                             marker=dict(size=18, color=CLARET, line=dict(color="white", width=2)),
+                             text=nos.notre_metier.replace({"Ventes junior": "Vendeur junior"}), textposition=["top center" if n == "Développeur" else ("bottom left" if n == "Ventes junior" else "top left") for n in nos.notre_metier],
+                             textfont=dict(size=16, color=INK)))
+    plot_style(fig, 470)
+    fig.update_xaxes(title="Risque d’automatisation prédit en 2013", tickformat=".0%", range=[-.02, 1.02])
+    fig.update_yaxes(title="Tâches réellement faites avec l’IA en 2026", tickformat=".0%", showgrid=True, gridcolor="#EFE4DF")
+    c1, c2 = st.columns([2.2, 1], gap="large")
+    with c1:
+        st.plotly_chart(fig, use_container_width=True)
+    with c2:
+        m["g"] = m.occ_code.str[:2]
+        ind = m[m.g == "51"]
+        html(f'<div class="card"><h3>Et les métiers manuels ?</h3><p>Industrie ({len(ind)} métiers) : '
+             f'<b>{ind.risque_2013.mean():.0%}</b> de risque prédit en 2013, <b>{ind.exposition_2026.mean():.0%}</b> des tâches faites avec l’IA en 2026.'
+             f'<br><br>L’IA d’aujourd’hui touche les métiers du langage, pas ceux des mains. C’est pour ça que nous étudions des métiers tertiaires.</p></div>')
+        html('<p class="src">Frey &amp; Osborne 2013 · Anthropic Economic Index 2026 (usage d’une IA de texte, pas des robots)</p>')
+
+
+def s_cout():
+    html('<div class="act">2 · Le vrai coût</div>')
+    html('<div class="h2">La licence : quelques milliers de dollars. Le vrai coût : l’humain qui surveille.</div>')
+    d = SC[(SC.prix == "haut") & (SC.metier != "Développeur")]
+    d = d[((d.metier == "Ventes junior") & (d.part_supervision == .25)) | ((d.metier == "Réceptionniste") & (d.part_supervision == .1))]
+    noms = d.metier.replace({"Ventes junior": "Vendeur junior"})
+    fig = go.Figure()
+    fig.add_bar(y=noms, x=d.licence_usd, name="Licence de l’IA", orientation="h", marker_color=TEAL,
+                text=[f"{v:,.0f} $".replace(",", " ") for v in d.licence_usd], textposition="inside")
+    fig.add_bar(y=noms, x=d.cout_supervision_usd, name="Supervision humaine", orientation="h", marker_color=CLARET,
+                text=[f"{v:,.0f} $".replace(",", " ") for v in d.cout_supervision_usd], textposition="inside")
+    fig.add_bar(y=noms, x=d.cout_humain_usd - d.cout_ia_total_usd, name="Reste du coût d’un salarié", orientation="h",
+                marker_color=PALE, text=[f"salarié : {v:,.0f} $".replace(",", " ") for v in d.cout_humain_usd],
+                textposition="inside", insidetextanchor="end", textfont=dict(color=SOFT))
+    plot_style(fig, 380)
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(tickfont=dict(size=18, color=INK))
+    st.plotly_chart(fig, use_container_width=True)
+    c1, c2 = st.columns(2)
+    with c1:
+        html('<div class="note"><b>Vendeur junior :</b> la supervision pèse <b>77 %</b> du coût de l’IA, plus de trois fois la licence.</div>')
+    with c2:
+        html('<div class="note"><b>Développeur :</b> 468 $ de licence par an, pas de supervision. Il garde son poste.</div>')
+
+
+def s_simulateur():
+    html('<div class="act">3 · Le simulateur</div>')
+    html('<div class="h2">À vous de jouer : l’IA est-elle rentable ?</div>')
+    looker("simulateur", 660)
+
+
+def s_verdicts():
+    html('<div class="act">4 · Les résultats</div>')
+    html('<div class="h2">3 métiers, 3 verdicts</div>')
+    looker("metiers", 640)
+
+
+def s_reco():
+    html('<div class="act">5 · Que faire ?</div>')
+    html('<div class="h2">Remplacer, assister ou mesurer : notre conseil à un manager</div>')
+    cols = st.columns(3, gap="medium")
+    for col, (m, verbe, cls, lab, txt) in zip(cols, [
+        ("Réceptionniste", "Automatisez l’accueil", "ok", "Rentable", "Confiez les appels répétitifs à l’IA, gardez une personne pour les cas difficiles (environ 10 % de son temps) et suivez la satisfaction client."),
+        ("Vendeur junior", "Recrutez-le, équipé d’IA", "warn", "Fragile", "Le remplacer rapporte trop peu pour le risque : il suffit de 2 points de qualité en moins pour perdre de l’argent. Assistés par l’IA, les débutants sont 34 % plus productifs (Brynjolfsson et al.)."),
+        ("Développeur", "Équipez, puis mesurez", "warn", "Selon le gain de temps", "La licence ne coûte rien face au salaire. Lancez un test de 3 mois et mesurez le temps vraiment gagné : de −19 % (METR) à +21 % (Google).")]):
+        with col:
+            html(f'<div class="card"><span class="pill {cls}">{lab}</span><p style="margin-top:10px;font-weight:600">{m}</p><h3>{verbe}</h3><p>{txt}</p></div>')
+    html('<div class="note" style="margin-top:20px"><b>Notre méthode, pour toute entreprise :</b> calculer métier par métier, compter la supervision, mesurer la qualité avant de décider.</div>')
+
+
+def s_revelation():
+    html('<div class="act">Le moment de vérité</div>')
+    html('<div class="h2">Vous aviez parié sur…</div>')
+    votes = dict(U["votes"])
+    n = sum(votes.values())
+    if n == 0:
+        st.info("Aucun vote reçu pour l’instant.")
+        return
+    vals = [votes.get(c, 0) for c in CHOIX]
+    fig = go.Figure(go.Bar(x=[v / n for v in vals], y=CHOIX, orientation="h",
+                           marker_color=[TEAL if c == BONNE else "#C9BDB7" for c in CHOIX],
+                           text=[f"{v / n:.0%} ({v})" for v in vals], textposition="outside"))
+    plot_style(fig, 360)
+    fig.update_xaxes(visible=False, range=[0, 1.15])
+    fig.update_yaxes(autorange="reversed", tickfont=dict(size=20, color=INK))
+    fig.update_layout(transition=dict(duration=900))
+    c1, c2 = st.columns([1.6, 1], gap="large")
+    with c1:
+        st.plotly_chart(fig, use_container_width=True)
+    with c2:
+        top = max(CHOIX, key=lambda c: votes.get(c, 0))
+        pct_ok = votes.get(BONNE, 0) / n
+        html(f'<div class="card"><p>La bonne réponse</p><h3 style="color:{TEAL};font-size:34px">Réceptionniste</h3>'
+             f'<p>Rentable dans tous les scénarios, même le pire : +5 414 $ par an.</p><br>'
+             f'<p><b>{pct_ok:.0%}</b> d’entre vous l’avaient trouvée.'
+             + (f' Le choix le plus fréquent : <b>{top.lower()}</b>.' if top != BONNE else '') + '</p></div>')
+
+
+def s_conclusion():
+    html('<div class="act">Conclusion</div>')
+    html('<div class="h1">Le vrai coût de l’IA, ce n’est pas la licence. C’est l’humain qui la surveille.</div>')
+    html('<p class="lede" style="font-size:24px">L’IA est rentable quand elle fait un travail simple, en volume, avec une qualité qu’on peut mesurer. Ailleurs, la question n’est pas de remplacer l’humain, mais de savoir combien d’humain garder autour d’elle.</p>')
+    html('<p class="src">Limites : données américaines, hypothèses de supervision et de qualité estimées (d’où le simulateur), vue sur un an.</p>')
+    html('<p style="font-size:22px;margin-top:24px"><b>Merci !</b> Clarisse, Elise, Maria, Océane · Le Wagon Data Analytics #2385, Lille</p>')
+
+
+ETAPES = [("Ouverture et vote", s_ouverture), ("Le problème", s_probleme), ("Notre question", s_question),
+          ("Données et méthode", s_donnees), ("Le contexte (dashboard)", s_contexte), ("Les 665 métiers", s_nuage),
+          ("Le vrai coût", s_cout), ("Le simulateur (dashboard)", s_simulateur), ("3 métiers, 3 verdicts (dashboard)", s_verdicts),
+          ("Que faire ?", s_reco), ("Révélation du vote", s_revelation), ("Conclusion", s_conclusion)]
+
+with st.sidebar:
+    st.markdown("**Réglages présentatrice**")
+    st.session_state.app_url = st.text_input("Adresse de l’application (pour le QR code)", value=st.session_state.get("app_url") or APP_URL,
+                                             placeholder="https://votre-app.streamlit.app")
+    st.metric("Votes reçus", total_votes())
+    if st.button("Remettre les votes à zéro"):
+        with U["lock"]:
+            U["votes"].clear()
+    st.markdown("**Aller à**")
+    for k, (nom, _) in enumerate(ETAPES):
+        if st.button(f"{k + 1}. {nom}", key=f"go{k}", use_container_width=True):
+            st.session_state.step = k
+
+try:
+    step = int(st.query_params.get("s", st.session_state.get("step", 0)))
+except ValueError:
+    step = 0
+step = max(0, min(len(ETAPES) - 1, st.session_state.get("step", step)))
+st.session_state.step = step
+
+ETAPES[step][1]()
+
+st.write("")
+b1, mid, b2 = st.columns([1, 4, 1])
+with b1:
+    if st.button("‹ Précédent", use_container_width=True, disabled=step == 0):
+        st.session_state.step = step - 1
+        st.query_params["s"] = str(step - 1)
+        st.rerun()
+with mid:
+    html(f'<p class="src" style="text-align:center;margin-top:12px">{step + 1} / {len(ETAPES)} · {ETAPES[step][0]}</p>')
+with b2:
+    if st.button("Suivant ›", use_container_width=True, disabled=step == len(ETAPES) - 1, type="primary"):
+        st.session_state.step = step + 1
+        st.query_params["s"] = str(step + 1)
+        st.rerun()
