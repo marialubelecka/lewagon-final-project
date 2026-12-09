@@ -373,8 +373,7 @@ def s_conclusion():
 ETAPES = [("Ouverture et vote", s_ouverture), ("Le problème", s_probleme), ("Notre question", s_question),
           ("Le contexte (dashboard)", s_contexte), ("Les 665 métiers", s_nuage),
           ("Le vrai coût", s_cout), ("Le simulateur (dashboard)", s_simulateur), ("3 métiers, 3 verdicts (dashboard)", s_verdicts),
-          ("Le cas Microsoft", s_microsoft), ("Que faire ?", s_reco), ("Révélation du vote", s_revelation), ("Conclusion", s_conclusion),
-          ("Annexe : données et pipeline", s_donnees)]
+          ("Le cas Microsoft", s_microsoft), ("Que faire ?", s_reco), ("Révélation du vote", s_revelation)]
 
 with st.sidebar:
     st.markdown("**Réglages présentatrice**")
