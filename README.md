@@ -3,6 +3,12 @@
 Projet final – Le Wagon Data Analytics, batch #2385 (Lille).
 Équipe : Clarisse, Elise, Maria, Océane.
 
+## Liens
+
+- **Présentation interactive (Streamlit)** : https://ia-vs-salaries.streamlit.app (vote du jury par QR code : `?vote=1`)
+- **Dashboard Looker Studio** : https://lookerstudio.google.com/reporting/15d119c3-3b04-4cd0-892a-6e436af2c028
+- **Code de la présentation** : `app/` (voir `app/README.md`)
+
 ## La question
 
 Pour une entreprise, l'IA est-elle rentable pour **remplacer ou assister** un **développeur**, un **vendeur junior** et une **réceptionniste**, une fois pris en compte son coût réel et la qualité de son travail ?
@@ -134,3 +140,37 @@ Charges employeur : BLS, Employer Costs for Employee Compensation, juin 2026 (sa
 - NP Digital est une agence marketing : analyse sectorielle, pas une étude universitaire
 - Les études mesurent des tâches, pas des métiers entiers : 21 % de gain est un maximum pour le développeur
 - Prix qui changent vite, coûts cachés (intégration, erreurs) non comptés → fourchettes plutôt qu'une valeur unique
+
+## Résultats
+
+Montants en dollars par an. Coût salarié = salaire médian BLS 2025 + 43 % de charges. Pire scénario = supervision à 50 % et développeur 19 % plus lent (METR 2025).
+
+| Métier | Coût salarié | Licence IA | Supervision | Gain central | Pire scénario | Verdict |
+|---|---|---|---|---|---|---|
+| Réceptionniste | 54 354 $ | 6 000 $ | 5 435 $ (10 %) | +27 156 $ | +5 414 $ | Rentable |
+| Vendeur junior | 50 636 $ | 3 830 $ | 12 659 $ (25 %) | +13 893 $ | +1 234 $ | Fragile |
+| Développeur | 194 451 $ | 468 $ | 0 $ | +40 367 $ | −37 414 $ | Selon le gain de temps |
+
+Ce qu'on retient :
+- **Le vrai coût de l'IA, ce n'est pas la licence, c'est l'humain qui la surveille.** Pour le vendeur junior, la supervision pèse 77 % du coût de l'IA.
+- **Réceptionniste** : seul métier rentable dans tous les scénarios.
+- **Vendeur junior** : rentable mais fragile. Il ne l'est plus au-delà de 52 % de supervision ou sous une qualité de 0,33.
+- **Développeur** : le résultat dépend entièrement du temps réellement gagné, de −19 % (METR, étude indépendante) à +21 % (Google). D'où notre conseil : équiper, puis mesurer.
+- **Théorie vs réalité** : sur 665 métiers, aucun lien entre le risque prédit en 2013 et l'usage réel de l'IA en 2026 (corrélation −0,14). L'IA touche les métiers du langage, pas les métiers manuels (industrie : 82 % de risque prédit, 1 % des tâches faites avec l'IA).
+
+## Sources
+
+- **Salaires** : BLS OEWS, mai 2025 ; charges employeur : BLS ECEC
+- **Risque d'automatisation 2013** : Frey & Osborne, *The Future of Employment*
+- **Usage réel de l'IA 2026** : Anthropic Economic Index (mesure l'usage de Claude uniquement)
+- **Correspondance des codes métiers** : BLS SOC crosswalk 2010 → 2018
+- **Prix des outils IA** : prix publics vérifiés le 30/11/2026
+- **Qualité** : NP Digital (62 % de clients satisfaits avec une IA contre 87 % avec un humain)
+- **Productivité** : METR 2025 (−19 %), Google 2024 (+21 %), Brynjolfsson et al. 2023 (+34 % pour les débutants assistés)
+
+## Limites
+
+- Données américaines : en France, les montants changent, mais la logique reste la même.
+- Supervision et qualité sont des estimations : c'est pour ça que le dashboard a un simulateur.
+- Le gain est un maximum : formation, intégration, coût des erreurs de l'IA et charge mentale ne sont pas comptés.
+- Vue sur un an.
