@@ -1,4 +1,4 @@
-"""Présentation du Demo Day : « Métier vs IA »
+"""Présentation : « Métier vs IA »
 
 - Vue présentatrice (URL de l'app) : les étapes de la présentation, à projeter.
 - Vue jury (URL de l'app + ?vote=1, via le QR code) : le vote sur téléphone.
@@ -131,7 +131,7 @@ def total_votes():
 
 # ---------- vue jury : vote sur téléphone ----------
 if st.query_params.get("vote") == "1":
-    html('<div class="act">Demo Day · Le Wagon Data Analytics #2385</div>')
+    html('<div class="act">Métier vs IA</div>')
     html('<div class="h2">3 métiers, 3 verdicts : lequel l’IA peut-elle vraiment remplacer de façon rentable ?</div>')
     html('<p class="lede">Rentable dans tous les scénarios, même le pire.</p>')
     if st.session_state.get("a_vote") or st.query_params.get("v") == "1":
@@ -171,7 +171,7 @@ def plot_style(fig, h=430):
 def s_ouverture():
     c1, c2 = st.columns([1.35, 1], gap="large")
     with c1:
-        html('<div class="act">Clarisse · Elise · Maria · Océane — Master IÉSEG × Le Wagon</div>')
+        html('<div class="act">Clarisse · Elise · Maria · Océane</div>')
         html('<div class="h1">Métier vs IA</div>')
         html('<div class="quiz"><span class="pill warn">Quiz · à vous de parier</span>'
              '<div class="q">3 métiers : lequel l’IA peut-elle vraiment remplacer de façon rentable ?</div>'
@@ -389,7 +389,7 @@ def s_conclusion():
     html('<div class="h1">Le vrai coût de l’IA, ce n’est pas la licence. C’est l’humain qui la surveille.</div>')
     html('<p class="lede" style="font-size:24px">L’IA est rentable quand elle fait un travail simple, en volume, avec une qualité qu’on peut mesurer. Ailleurs, la question n’est pas de remplacer l’humain, mais de savoir combien d’humain garder autour d’elle.</p>')
     html('<p class="src">Limites : données américaines, hypothèses de supervision et de qualité estimées (d’où le simulateur), vue sur un an.</p>')
-    html('<p style="font-size:22px;margin-top:24px"><b>Merci !</b> Clarisse, Elise, Maria, Océane · Le Wagon Data Analytics #2385, Lille</p>')
+    html('<p style="font-size:22px;margin-top:24px"><b>Merci !</b> Clarisse, Elise, Maria, Océane</p>')
 
 
 ETAPES = [("Ouverture et vote", s_ouverture), ("Le problème", s_probleme), ("Notre question", s_question),
