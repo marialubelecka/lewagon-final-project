@@ -299,19 +299,6 @@ def s_simulateur():
 def s_verdicts():
     html('<div class="act">4 · Les résultats</div>')
     looker("metiers", 780)
-    lignes = [
-        ("L’IA fait bien la tâche <b>et</b> un humain vérifie peu", "ok", "Remplacer", "Accueil, prise de RDV, saisie de données"),
-        ("L’IA fait bien la tâche <b>mais</b> il faut beaucoup vérifier", "amber", "Assister", "Vente, code, rédaction"),
-        ("L’IA ne fait qu’une petite part des tâches du métier", "neutral", "Attendre", "Métiers manuels : BTP, industrie, soin")]
-    rows = "".join(f'<tr><td>{si}</td><td><span class="pill {c}">{a.upper()}</span></td><td class="ex">{ex}</td></tr>' for si, c, a, ex in lignes)
-    etapes = [("Lister les tâches répétitives", "Pas le métier entier : les tâches une par une."),
-              ("Tester l’IA 3 mois sur une tâche", "Et chronométrer le temps passé à vérifier son travail."),
-              ("Mettre ce vrai chiffre dans le simulateur", "Le verdict se recalcule avec vos données.")]
-    steps = "".join(f'<div class="stp"><div class="n">{i}</div><div><b>{t}</b><span>{d}</span></div></div>' for i, (t, d) in enumerate(etapes, 1))
-    html(f'<div class="grid2"><div class="box"><div class="eyebrow">La grille de décision</div><h3>Remplacer, assister ou attendre ?</h3>'
-         f'<table class="dt"><tr><th>SI…</th><th>ALORS</th><th>EXEMPLES</th></tr>{rows}</table></div>'
-         f'<div class="box"><div class="eyebrow">Et pour votre entreprise ?</div><h3>La méthode en 3 étapes</h3>{steps}</div></div>')
-    html('<div class="retenir"><i>À RETENIR</i><span>L’IA ne remplace pas des métiers, elle remplace des tâches. Ce qui décide, ce n’est pas son prix : c’est le temps qu’un humain passe à la vérifier.</span></div>')
 
 
 def s_microsoft():
@@ -331,29 +318,20 @@ def s_microsoft():
 
 def s_reco():
     html('<div class="act">5 · Que faire ?</div>')
-    html('<div class="h2">Remplacer, assister ou mesurer : notre conseil</div>')
-    cartes = [
-        ("Réceptionniste", "ok", "Rentable", TEAL, "Automatisez l’accueil",
-         "L’IA prend les appels répétitifs, un humain garde les cas difficiles.",
-         "+5 414 $", "par an, même dans le pire scénario"),
-        ("Vendeur junior", "warn", "Fragile", CLARET, "Recrutez-le, équipé d’IA",
-         "Le remplacer est trop risqué : dans le pire scénario, 2 points de qualité en moins et on perd de l’argent.",
-         "+34 %", "de productivité pour les débutants assistés"),
-        ("Développeur", "neutral", "Selon le gain de temps", INK, "Équipez, puis mesurez",
-         "La licence ne coûte presque rien. Testez 3 mois et mesurez le temps gagné.",
-         "−19 % à +21 %", "de temps gagné selon les études"),
-    ]
-    blocs = "".join(
-        f'<div class="rc" style="--c:{c}"><div class="top"><span class="job">{m}</span><span class="pill {cls}">{lab}</span></div>'
-        f'<div class="verb">{verbe}</div><p class="txt">{txt}</p>'
-        f'<div class="kpi"><b>{chiffre}</b><span>{legende}</span></div></div>'
-        for m, cls, lab, c, verbe, txt, chiffre, legende in cartes)
-    html(f'<div class="reco">{blocs}</div>')
-    html('<div class="steps"><span class="lab">Notre méthode</span>'
-         '<span class="st"><i>1</i>Calculer métier par métier</span>'
-         '<span class="st"><i>2</i>Compter la supervision</span>'
-         '<span class="st"><i>3</i>Mesurer la qualité</span></div>')
-    html('<p class="src">Brynjolfsson et al. 2023 · METR 2025 · Google 2024</p>')
+    lignes = [
+        ("L’IA fait bien la tâche <b>et</b> un humain vérifie peu", "ok", "Remplacer", "Accueil, prise de RDV, saisie de données"),
+        ("L’IA fait bien la tâche <b>mais</b> il faut beaucoup vérifier", "amber", "Assister", "Vente, code, rédaction"),
+        ("L’IA ne fait qu’une petite part des tâches du métier", "neutral", "Attendre", "Métiers manuels : BTP, industrie, soin")]
+    rows = "".join(f'<tr><td>{si}</td><td><span class="pill {c}">{a.upper()}</span></td><td class="ex">{ex}</td></tr>' for si, c, a, ex in lignes)
+    etapes = [("Lister les tâches répétitives", "Pas le métier entier : les tâches une par une."),
+              ("Tester l’IA 3 mois sur une tâche", "Et chronométrer le temps passé à vérifier son travail."),
+              ("Mettre ce vrai chiffre dans le simulateur", "Le verdict se recalcule avec vos données.")]
+    steps = "".join(f'<div class="stp"><div class="n">{i}</div><div><b>{t}</b><span>{d}</span></div></div>' for i, (t, d) in enumerate(etapes, 1))
+    html(f'<div class="grid2"><div class="box"><div class="eyebrow">La grille de décision</div><h3>Remplacer, assister ou attendre ?</h3>'
+         f'<table class="dt"><tr><th>SI…</th><th>ALORS</th><th>EXEMPLES</th></tr>{rows}</table></div>'
+         f'<div class="box"><div class="eyebrow">Et pour votre entreprise ?</div><h3>La méthode en 3 étapes</h3>{steps}</div></div>')
+    html('<div class="retenir"><i>À RETENIR</i><span>L’IA ne remplace pas des métiers, elle remplace des tâches. Ce qui décide, ce n’est pas son prix : c’est le temps qu’un humain passe à la vérifier.</span></div>')
+
 
 
 def s_revelation():
