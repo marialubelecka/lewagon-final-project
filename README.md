@@ -1,7 +1,7 @@
 # L'IA est-elle rentable pour remplacer ou assister certains métiers ?
 
 Projet final – Le Wagon Data Analytics, batch #2385 (Lille).
-Équipe : Clarisse, Elise, Maria, Océane.
+Équipe : Clarisse Deberdt, Elise Bianco, Maria Lubelecka, Océane Bindzi.
 
 ## Liens
 
