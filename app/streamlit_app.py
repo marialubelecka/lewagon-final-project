@@ -197,7 +197,7 @@ def s_question():
     c1, c2, c3 = st.columns(3, gap="medium")
     for col, (m, tag, cls, txt) in zip([c1, c2, c3], [
         ("Réceptionniste", "Remplacer", "warn", "Très répétitif : on la disait la première menacée."),
-        ("Vendeur junior", "Remplacer", "warn", "Au contact des clients, payé au volume de conversations."),
+        ("Vendeur junior", "Remplacer", "warn", "Au contact des clients : l’IA peut répondre seule aux questions simples."),
         ("Développeur", "Assister", "ok", "Qualifié et bien payé : l’IA lui fait gagner du temps.")]):
         with col:
             html(f'<div class="card"><span class="pill {cls}">{tag}</span><h3>{m}</h3><p>{txt}</p></div>')
@@ -205,7 +205,7 @@ def s_question():
 
 
 def s_donnees():
-    html('<div class="act">Les données et la méthode</div>')
+    html('<div class="act">Annexe · Les données et la méthode</div>')
     html('<div class="h2">Trois sources officielles, un pipeline versionné de bout en bout</div>')
     st.image(str(ASSETS / "pipeline.png"), use_container_width=True)
 
@@ -217,8 +217,8 @@ def s_contexte():
 
 def s_nuage():
     html('<div class="act">1 · Le contexte</div>')
-    html('<div class="h2">Les prédictions de 2013 se sont trompées de cible</div>')
-    html('<p class="lede">Chaque point est un métier américain (665). Si 2013 avait vu juste, ils formeraient une diagonale. Corrélation : −0,14.</p>')
+    html('<div class="h2">Trois sources officielles, reliées métier par métier</div>')
+    html('<p class="lede">Salaires BLS 2025 · risque calculé à Oxford en 2013 · usage réel de l’IA en 2026 (Anthropic). En rouge, nos 3 métiers : si 2013 avait vu juste, les points formeraient une diagonale.</p>')
     m = M.copy()
     fig = go.Figure()
     autres = m[m.notre_metier.isna()]
@@ -280,6 +280,21 @@ def s_verdicts():
     looker("metiers", 780)
 
 
+def s_microsoft():
+    html('<div class="act">4 · Et dans la vraie vie ?</div>')
+    html('<div class="h2">Et dans la vraie vie ? Le cas Microsoft</div>')
+    gauche = (f'<div class="rc" style="--c:{TEAL}"><div class="top"><span class="job">Ce que Microsoft confirme</span><span class="pill ok">Comme notre modèle</span></div>'
+             f'<div class="kpi" style="border:0;margin-top:14px;padding-top:0"><b>500 M$</b><span>économisés en un an grâce à l’IA dans les centres d’appels</span></div>'
+             f'<div class="kpi"><b>30 %</b><span>du code écrit par l’IA, mais aucun gain chiffré pour les développeurs</span></div></div>')
+    droite = (f'<div class="rc" style="--c:{CLARET}"><div class="top"><span class="job">Ce que notre modèle ne mesure pas</span><span class="pill warn">Limites</span></div>'
+             f'<div class="kpi" style="border:0;margin-top:14px;padding-top:0"><b style="font-size:24px">La taille</b><span>la supervision est partagée sur des milliers d’appels</span></div>'
+             f'<div class="kpi"><b style="font-size:24px">Les revenus en plus</b><span>l’IA gère les petits clients</span></div>'
+             f'<div class="kpi"><b style="font-size:24px">L’image</b><span>économies annoncées juste après 9 000 licenciements</span></div></div>')
+    html(f'<div class="reco" style="grid-template-columns:1fr 1fr">{gauche}{droite}</div>')
+    html('<div class="note" style="margin-top:20px;font-size:24px;text-align:center"><b>Ce qui est rentable pour Microsoft l’est-il pour une PME ?</b></div>')
+    html('<p class="src">Source : Bloomberg, juillet 2025 · TechCrunch, 2025</p>')
+
+
 def s_reco():
     html('<div class="act">5 · Que faire ?</div>')
     html('<div class="h2">Remplacer, assister ou mesurer : notre conseil</div>')
@@ -288,7 +303,7 @@ def s_reco():
          "L’IA prend les appels répétitifs, un humain garde les cas difficiles.",
          "+5 414 $", "par an, même dans le pire scénario"),
         ("Vendeur junior", "warn", "Fragile", CLARET, "Recrutez-le, équipé d’IA",
-         "Le remplacer est trop risqué : 2 points de qualité en moins et on perd de l’argent.",
+         "Le remplacer est trop risqué : dans le pire scénario, 2 points de qualité en moins et on perd de l’argent.",
          "+34 %", "de productivité pour les débutants assistés"),
         ("Développeur", "neutral", "Selon le gain de temps", INK, "Équipez, puis mesurez",
          "La licence ne coûte presque rien. Testez 3 mois et mesurez le temps gagné.",
@@ -344,9 +359,10 @@ def s_conclusion():
 
 
 ETAPES = [("Ouverture et vote", s_ouverture), ("Le problème", s_probleme), ("Notre question", s_question),
-          ("Données et méthode", s_donnees), ("Le contexte (dashboard)", s_contexte), ("Les 665 métiers", s_nuage),
+          ("Le contexte (dashboard)", s_contexte), ("Les 665 métiers", s_nuage),
           ("Le vrai coût", s_cout), ("Le simulateur (dashboard)", s_simulateur), ("3 métiers, 3 verdicts (dashboard)", s_verdicts),
-          ("Que faire ?", s_reco), ("Révélation du vote", s_revelation), ("Conclusion", s_conclusion)]
+          ("Le cas Microsoft", s_microsoft), ("Que faire ?", s_reco), ("Révélation du vote", s_revelation), ("Conclusion", s_conclusion),
+          ("Annexe : données et pipeline", s_donnees)]
 
 with st.sidebar:
     st.markdown("**Réglages présentatrice**")
