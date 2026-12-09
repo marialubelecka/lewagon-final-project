@@ -73,6 +73,27 @@ html, body, [class*="st-"], .stMarkdown {{ font-family: 'Libre Franklin', Arial,
 .steps .lab {{ font-weight: 800; font-size: 16px; color: {INK}; }}
 .steps .st {{ font-size: 17px; color: {INK}; }}
 .steps .st i {{ font-style: normal; font-weight: 800; color: {CLARET}; margin-right: 8px; }}
+.amber {{ background: #FCE9D2; color: #A85A0B; }}
+.grid2 {{ display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; margin-top: 22px; }}
+.box {{ background: #fff; border: 1px solid #EBDCD5; border-radius: 20px; padding: 22px 26px; }}
+.eyebrow {{ font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: {SOFT}; }}
+.box h3 {{ font-size: 24px; font-weight: 800; color: {INK}; margin: 4px 0 14px; }}
+.dt {{ width: 100%; border-collapse: collapse; }}
+.dt th {{ text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: {SOFT}; padding: 0 10px 8px 0; border-bottom: 2px solid {INK}; }}
+.dt td {{ font-size: 16px; color: {INK}; padding: 14px 10px 14px 0; border-bottom: 1px solid #EFE4DF; vertical-align: middle; }}
+.dt tr:last-child td {{ border-bottom: 0; }}
+.dt, .dt tr, .dt th, .dt td {{ border-left: 0 !important; border-right: 0 !important; border-top: 0 !important; background: transparent !important; }}
+.dt th {{ border-bottom: 2px solid {INK} !important; }}
+.dt td {{ border-bottom: 1px solid #EFE4DF !important; }}
+.dt tr:last-child td {{ border-bottom: 0 !important; }}
+.dt td.ex {{ color: {SOFT}; font-size: 15px; }}
+.dt .pill {{ letter-spacing: .06em; }}
+.stp {{ display: flex; gap: 14px; margin-bottom: 16px; }}
+.stp .n {{ flex: none; width: 32px; height: 32px; border-radius: 50%; background: {INK}; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }}
+.stp b {{ display: block; font-size: 17px; color: {INK}; }}
+.stp span {{ font-size: 15px; color: {SOFT}; }}
+.retenir {{ display: flex; gap: 22px; align-items: center; background: {INK}; color: #fff; border-radius: 16px; padding: 18px 26px; margin-top: 20px; font-size: 19px; }}
+.retenir i {{ font-style: normal; flex: none; font-size: 13px; font-weight: 800; letter-spacing: .1em; color: #F2A65A; }}
 .stButton button {{ border-radius: 24px; border: 1.5px solid {INK}; font-weight: 600; min-height: 44px; }}
 .stButton button:hover {{ background: {INK}; color: {BG}; border-color: {INK}; }}
 </style>""", unsafe_allow_html=True)
@@ -278,6 +299,19 @@ def s_simulateur():
 def s_verdicts():
     html('<div class="act">4 · Les résultats</div>')
     looker("metiers", 780)
+    lignes = [
+        ("L’IA fait bien la tâche <b>et</b> un humain vérifie peu", "ok", "Remplacer", "Accueil, prise de RDV, saisie de données"),
+        ("L’IA fait bien la tâche <b>mais</b> il faut beaucoup vérifier", "amber", "Assister", "Vente, code, rédaction"),
+        ("L’IA ne fait qu’une petite part des tâches du métier", "neutral", "Attendre", "Métiers manuels : BTP, industrie, soin")]
+    rows = "".join(f'<tr><td>{si}</td><td><span class="pill {c}">{a.upper()}</span></td><td class="ex">{ex}</td></tr>' for si, c, a, ex in lignes)
+    etapes = [("Lister les tâches répétitives", "Pas le métier entier : les tâches une par une."),
+              ("Tester l’IA 3 mois sur une tâche", "Et chronométrer le temps passé à vérifier son travail."),
+              ("Mettre ce vrai chiffre dans le simulateur", "Le verdict se recalcule avec vos données.")]
+    steps = "".join(f'<div class="stp"><div class="n">{i}</div><div><b>{t}</b><span>{d}</span></div></div>' for i, (t, d) in enumerate(etapes, 1))
+    html(f'<div class="grid2"><div class="box"><div class="eyebrow">La grille de décision</div><h3>Remplacer, assister ou attendre ?</h3>'
+         f'<table class="dt"><tr><th>SI…</th><th>ALORS</th><th>EXEMPLES</th></tr>{rows}</table></div>'
+         f'<div class="box"><div class="eyebrow">Et pour votre entreprise ?</div><h3>La méthode en 3 étapes</h3>{steps}</div></div>')
+    html('<div class="retenir"><i>À RETENIR</i><span>L’IA ne remplace pas des métiers, elle remplace des tâches. Ce qui décide, ce n’est pas son prix : c’est le temps qu’un humain passe à la vérifier.</span></div>')
 
 
 def s_microsoft():
