@@ -417,10 +417,35 @@ def s_conclusion():
     html('<p style="font-size:22px;margin-top:24px"><b>Merci !</b> Clarisse, Elise, Maria, Océane</p>')
 
 
+def s_carte():
+    equipe = [("Clarisse", "Données et coût humain", "Nettoyage des sources, modèles dbt"),
+              ("Elise", "Modèle de coût et recommandation", "Gain annuel, qualité minimale, verdicts"),
+              ("Maria", "Coût réel de l’IA", "Prix des outils, supervision, BigQuery"),
+              ("Océane", "Sensibilité et dashboard", "Scénarios, points de bascule, Looker Studio")]
+    cartes = "".join(
+        f'<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px 22px">'
+        f'<div style="font-size:26px;font-weight:800;color:#fff">{n}</div>'
+        f'<div style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#F2A65A;margin:6px 0 10px">Consultante data</div>'
+        f'<div style="font-size:17px;font-weight:700;color:#fff">{r}</div>'
+        f'<div style="font-size:15px;color:#CFC6C2;margin-top:4px">{d}</div></div>'
+        for n, r, d in equipe)
+    c1, c2 = st.columns([2.4, 1], gap="large")
+    with c1:
+        html(f'<div style="background:{INK};border-radius:24px;padding:36px 40px">'
+             f'<div style="font-size:15px;font-weight:800;letter-spacing:.1em;color:#F2A65A">MÉTIER VS IA · NOTRE ÉQUIPE</div>'
+             f'<div style="font-size:clamp(44px,5vw,72px);font-weight:800;line-height:1.02;letter-spacing:-.02em;color:#fff;margin:10px 0 6px">Merci.</div>'
+             f'<div style="font-size:24px;color:#CFC6C2;margin-bottom:26px">Des questions ? On vous écoute.</div>'
+             f'<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">{cartes}</div></div>')
+    with c2:
+        st.image(qr_png("https://github.com/marialubelecka/lewagon-final-project#readme"), width=260)
+        html('<p style="font-size:20px;font-weight:800;color:#1A1817;margin:6px 0 4px">Retrouvez notre étude</p>'
+             '<p class="src">Méthode, sources, résultats et lien vers le simulateur : github.com/marialubelecka/lewagon-final-project</p>')
+
+
 ETAPES = [("Ouverture et vote", s_ouverture), ("Le problème", s_probleme), ("Notre question", s_question),
           ("Le contexte (dashboard)", s_contexte), ("Les 665 métiers", s_nuage),
           ("Le vrai coût", s_cout), ("Le simulateur (dashboard)", s_simulateur), ("3 métiers, 3 verdicts (dashboard)", s_verdicts),
-          ("Le cas Microsoft", s_microsoft), ("Que faire ?", s_reco), ("Révélation du vote", s_revelation)]
+          ("Le cas Microsoft", s_microsoft), ("Que faire ?", s_reco), ("Révélation du vote", s_revelation), ("Merci", s_carte)]
 
 with st.sidebar:
     st.markdown("**Réglages présentatrice**")
