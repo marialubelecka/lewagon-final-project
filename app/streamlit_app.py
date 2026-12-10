@@ -418,10 +418,10 @@ def s_conclusion():
 
 
 def s_carte():
-    equipe = [("Clarisse", "Données et coût humain", "Nettoyage des sources, modèles dbt"),
-              ("Elise", "Modèle de coût et recommandation", "Gain annuel, qualité minimale, verdicts"),
-              ("Maria", "Coût réel de l’IA", "Prix des outils, supervision, BigQuery"),
-              ("Océane", "Sensibilité et dashboard", "Scénarios, points de bascule, Looker Studio")]
+    equipe = [("Clarisse", "Données et coût humain", "Nettoyage des sources, dashboard Looker Studio"),
+              ("Elise", "Modèle de coût et recommandation", "Gain annuel, verdicts, présentation interactive"),
+              ("Maria", "Coût réel de l’IA", "Prix des outils, supervision, BigQuery et dbt"),
+              ("Océane", "Analyse de sensibilité", "Scénarios, points de bascule")]
     cartes = "".join(
         f'<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px 22px">'
         f'<div style="font-size:26px;font-weight:800;color:#fff">{n}</div>'
