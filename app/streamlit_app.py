@@ -96,6 +96,15 @@ html, body, [class*="st-"], .stMarkdown {{ font-family: 'Libre Franklin', Arial,
 .retenir i {{ font-style: normal; flex: none; font-size: 13px; font-weight: 800; letter-spacing: .1em; color: #F2A65A; }}
 .stButton button {{ border-radius: 24px; border: 1.5px solid {INK}; font-weight: 600; min-height: 44px; }}
 .stButton button:hover {{ background: {INK}; color: {BG}; border-color: {INK}; }}
+.srcs {{ display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px; }}
+.srcs span {{ background: #fff; border: 1px solid #EBDCD5; border-radius: 20px; padding: 6px 14px; font-size: 16px; color: {SOFT}; }}
+.srcs b {{ color: {INK}; }}
+.bar {{ margin: 14px 0 6px; }}
+.bar span {{ font-size: 15px; color: {SOFT}; }}
+.bar div {{ display: flex; align-items: center; gap: 10px; margin-top: 6px; }}
+.bar i {{ display: block; height: 26px; border-radius: 6px; }}
+.bar b {{ font-size: 28px; font-weight: 800; color: {INK}; }}
+.punch {{ font-size: 24px; font-weight: 800; line-height: 1.2; color: {INK}; margin: 22px 0 0; }}
 </style>""", unsafe_allow_html=True)
 
 
@@ -238,10 +247,15 @@ def s_contexte():
 
 def s_nuage():
     html('<div class="act">1 · Le contexte</div>')
-    html('<div class="h2">Trois sources officielles, reliées métier par métier</div>')
-    html('<p class="lede">Salaires BLS 2025 · risque calculé à Oxford en 2013 · usage réel de l’IA en 2026 (Anthropic). En rouge, nos 3 métiers : si 2013 avait vu juste, les points formeraient une diagonale.</p>')
+    html('<div class="h2">Si 2013 avait vu juste, tous les métiers seraient sur la diagonale</div>')
+    html('<div class="srcs"><span>💼 Salaires <b>BLS 2025</b></span><span>🔮 Risque prédit <b>Oxford 2013</b></span>'
+         '<span>🤖 Usage réel <b>Anthropic 2026</b></span></div>')
     m = M.copy()
     fig = go.Figure()
+    fig.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", line=dict(color=INK, width=2, dash="dash"),
+                             hoverinfo="skip", showlegend=False))
+    fig.add_annotation(x=.74, y=.8, text="si 2013 avait vu juste", showarrow=False, textangle=-27,
+                       font=dict(size=15, color=INK))
     autres = m[m.notre_metier.isna()]
     fig.add_trace(go.Scatter(x=autres.risque_2013, y=autres.exposition_2026, mode="markers", name="665 métiers",
                              marker=dict(size=7, color="#C9BDB7", opacity=.7), text=autres.metier_us,
@@ -251,19 +265,21 @@ def s_nuage():
                              marker=dict(size=18, color=CLARET, line=dict(color="white", width=2)),
                              text=nos.notre_metier.replace({"Ventes junior": "Vendeur junior"}), textposition=["top center" if n == "Développeur" else ("bottom left" if n == "Ventes junior" else "top left") for n in nos.notre_metier],
                              textfont=dict(size=16, color=INK)))
-    plot_style(fig, 470)
+    plot_style(fig, 500)
     fig.update_xaxes(title="Risque d’automatisation prédit en 2013", tickformat=".0%", range=[-.02, 1.02])
-    fig.update_yaxes(title="Tâches réellement faites avec l’IA en 2026", tickformat=".0%", showgrid=True, gridcolor="#EFE4DF")
+    fig.update_yaxes(title="Tâches faites avec l’IA en 2026", tickformat=".0%", range=[-.02, 1.02],
+                     showgrid=True, gridcolor="#EFE4DF")
     c1, c2 = st.columns([2.2, 1], gap="large")
     with c1:
         st.plotly_chart(fig, use_container_width=True)
     with c2:
         m["g"] = m.occ_code.str[:2]
         ind = m[m.g == "51"]
-        html(f'<div class="card"><h3>Et les métiers manuels ?</h3><p>Industrie ({len(ind)} métiers) : '
-             f'<b>{ind.risque_2013.mean():.0%}</b> de risque prédit en 2013, <b>{ind.exposition_2026.mean():.0%}</b> des tâches faites avec l’IA en 2026.'
-             f'<br><br>L’IA d’aujourd’hui touche les métiers du langage, pas ceux des mains. C’est pour ça que nous étudions des métiers tertiaires.</p></div>')
-        html('<p class="src">Frey &amp; Osborne 2013 · Anthropic Economic Index 2026 (usage d’une IA de texte, pas des robots)</p>')
+        r, e = ind.risque_2013.mean(), ind.exposition_2026.mean()
+        html(f'<div class="box"><div class="eyebrow">Et les métiers manuels ?</div><h3>Industrie · {len(ind)} métiers</h3>'
+             f'<div class="bar"><span>Risque prédit en 2013</span><div><i style="width:{r:.0%};background:#C9BDB7"></i><b>{r:.0%}</b></div></div>'
+             f'<div class="bar"><span>Tâches faites avec l’IA en 2026</span><div><i style="width:{max(e, .01):.0%};background:{CLARET}"></i><b>{e:.0%}</b></div></div>'
+             f'<p class="punch">L’IA touche le langage,<br>pas les mains.</p></div>')
 
 
 def s_cout():
