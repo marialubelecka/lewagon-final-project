@@ -337,16 +337,30 @@ def s_verdicts():
 def s_microsoft():
     html('<div class="act">4 · Et dans la vraie vie ?</div>')
     html('<div class="h2">Et dans la vraie vie ? Le cas Microsoft</div>')
-    gauche = (f'<div class="rc" style="--c:{TEAL}"><div class="top"><span class="job">Ce que Microsoft confirme</span><span class="pill ok">Comme notre modèle</span></div>'
-             f'<div class="kpi" style="border:0;margin-top:14px;padding-top:0"><b>500 M$</b><span>économisés en un an grâce à l’IA dans les centres d’appels</span></div>'
-             f'<div class="kpi"><b>30 %</b><span>du code écrit par l’IA, mais aucun gain chiffré pour les développeurs</span></div></div>')
-    droite = (f'<div class="rc" style="--c:{CLARET}"><div class="top"><span class="job">Ce que notre modèle ne mesure pas</span><span class="pill warn">Limites</span></div>'
-             f'<div class="kpi" style="border:0;margin-top:14px;padding-top:0"><b style="font-size:24px">La taille</b><span>la supervision est partagée sur des milliers d’appels</span></div>'
-             f'<div class="kpi"><b style="font-size:24px">Les revenus en plus</b><span>l’IA gère les petits clients</span></div>'
-             f'<div class="kpi"><b style="font-size:24px">L’image</b><span>économies annoncées juste après 9 000 licenciements</span></div></div>')
-    html(f'<div class="reco" style="grid-template-columns:1fr 1fr">{gauche}{droite}</div>')
-    html('<div class="note" style="margin-top:20px;font-size:24px;text-align:center"><b>Ce qui est rentable pour Microsoft l’est-il pour une PME ?</b></div>')
-    html('<p class="src">Source : Bloomberg, juillet 2025 · TechCrunch, 2025</p>')
+    cartes = [
+        ("Accueil", "ok", "Rentable", TEAL, "500 M$",
+         "économisés en un an dans les centres d’appels, avec des clients et des salariés plus satisfaits.",
+         "Ça confirme notre résultat : l’accueil est le plus rentable."),
+        ("Vente", "amber", "Fragile", "#A85A0B", "Petits clients",
+         "confiés à l’IA, ce qui rapporte des dizaines de M$. Pour les autres, l’IA assiste les commerciaux.",
+         "L’IA remplace seulement là où il faut peu la surveiller."),
+        ("Développeur", "neutral", "Selon le gain de temps", INK, "20 à 30 %",
+         "du code écrit par l’IA, mais aucun gain chiffré publié pour les développeurs.",
+         "L’IA assiste sans remplacer, et le gain reste incertain."),
+    ]
+    blocs = "".join(
+        f'<div class="rc" style="--c:{c}"><div class="top"><span class="job">{m}</span><span class="pill {cls}">{lab}</span></div>'
+        f'<div class="kpi" style="border:0;margin-top:16px;padding-top:0"><b>{chiffre}</b></div>'
+        f'<p class="txt" style="margin-top:6px">{txt}</p>'
+        f'<p style="border-top:1px solid #EFE4DF;margin:16px 0 0;padding-top:14px;font-size:18px;font-weight:700;color:{INK};line-height:1.35">→ {lecture}</p></div>'
+        for m, cls, lab, c, chiffre, txt, lecture in cartes)
+    html(f'<div class="reco">{blocs}</div>')
+    mais = ["Chiffres d’une présentation interne qui a fuité, <b>non vérifiés</b>.",
+            "Microsoft <b>vend de l’IA</b> : elle a intérêt à montrer que ça marche.",
+            "Aucun <b>coût de supervision</b> publié : c’est ce que notre simulateur rend visible."]
+    items = "".join(f'<span style="flex:1">{m}</span>' for m in mais)
+    html(f'<div class="retenir"><i>MAIS</i><div style="display:flex;gap:28px;flex:1">{items}</div></div>')
+    html('<p class="src">Sources : Bloomberg, juillet 2025 · Satya Nadella, avril 2025 (relayé par TechCrunch)</p>')
 
 
 def s_reco():
