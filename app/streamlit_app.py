@@ -105,6 +105,19 @@ html, body, [class*="st-"], .stMarkdown {{ font-family: 'Libre Franklin', Arial,
 .bar i {{ display: block; height: 26px; border-radius: 6px; }}
 .bar b {{ font-size: 28px; font-weight: 800; color: {INK}; }}
 .punch {{ font-size: 24px; font-weight: 800; line-height: 1.2; color: {INK}; margin: 22px 0 0; }}
+.flip {{ perspective: 1200px; height: 400px; cursor: pointer; }}
+.flip-in {{ position: relative; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.2,.7,.2,1); transform-style: preserve-3d; }}
+.flip:hover .flip-in {{ transform: rotateY(180deg); }}
+.face {{ position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; padding: 26px 28px; border: 1px solid #EBDCD5; }}
+.front {{ background: {CLARET}; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }}
+.front .emo {{ font-size: 96px; line-height: 1; animation: bob 2.2s ease-in-out infinite; }}
+.front h3 {{ font-size: 28px; font-weight: 800; margin: 18px 0 8px; color: #fff; }}
+.front p {{ font-size: 17px; opacity: .9; margin: 0 0 18px; }}
+.front .hint {{ font-size: 14px; font-weight: 800; letter-spacing: .06em; background: rgba(255,255,255,.18); padding: 6px 14px; border-radius: 20px; }}
+@keyframes bob {{ 50% {{ transform: translateY(-8px) rotate(-4deg); }} }}
+.back {{ background: #fff; transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; }}
+.back .bar i {{ width: 0; transition: width 1s ease .6s; }}
+.flip:hover .back .bar i {{ width: var(--w); }}
 </style>""", unsafe_allow_html=True)
 
 
@@ -276,10 +289,14 @@ def s_nuage():
         m["g"] = m.occ_code.str[:2]
         ind = m[m.g == "51"]
         r, e = ind.risque_2013.mean(), ind.exposition_2026.mean()
-        html(f'<div class="box"><div class="eyebrow">Et les métiers manuels ?</div><h3>Industrie · {len(ind)} métiers</h3>'
-             f'<div class="bar"><span>Risque prédit en 2013</span><div><i style="width:{r:.0%};background:#C9BDB7"></i><b>{r:.0%}</b></div></div>'
-             f'<div class="bar"><span>Tâches faites avec l’IA en 2026</span><div><i style="width:{max(e, .01):.0%};background:{CLARET}"></i><b>{e:.0%}</b></div></div>'
-             f'<p class="punch">L’IA touche le langage,<br>pas les mains.</p></div>')
+        html(f'<div class="flip"><div class="flip-in">'
+             f'<div class="face front"><div class="emo">👷‍♂️🔧</div><h3>Et les métiers manuels ?</h3>'
+             f'<p>Plombier, électricien, maçon… L’IA va-t-elle les remplacer ?</p><span class="hint">Survolez pour découvrir ↻</span></div>'
+             f'<div class="face back"><div class="eyebrow">Industrie · {len(ind)} métiers</div>'
+             f'<div class="bar"><span>Risque prédit en 2013</span><div><i style="--w:{r:.0%};background:#C9BDB7"></i><b>{r:.0%}</b></div></div>'
+             f'<div class="bar"><span>Tâches faites avec l’IA en 2026</span><div><i style="--w:{max(e, .01):.0%};background:{CLARET}"></i><b>{e:.0%}</b></div></div>'
+             f'<p class="punch">L’IA touche le langage,<br>pas les mains. 🔧</p></div>'
+             f'</div></div>')
 
 
 def s_cout():
